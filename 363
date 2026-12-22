@@ -1,0 +1,40 @@
+import java.util.TreeSet;
+
+class Solution {
+    public int maxSumSubmatrix(int[][] matrix, int k) {
+        int m = matrix.length;
+        int n = matrix[0].length;
+        int maxSum = Integer.MIN_VALUE;
+
+        // Iterate over all pairs of columns [left, right]
+        for (int left = 0; left < n; left++) {
+            int[] rowSum = new int[m];
+
+            for (int right = left; right < n; right++) {
+                // Compress columns [left, right] into 1D row sums
+                for (int r = 0; r < m; r++) {
+                    rowSum[r] += matrix[r][right];
+                }
+
+                // Find max subarray sum <= k in rowSum using TreeSet
+                TreeSet<Integer> prefixSet = new TreeSet<>();
+                prefixSet.add(0);
+                int prefixSum = 0;
+
+                for (int sum : rowSum) {
+                    prefixSum += sum;
+                    Integer prev = prefixSet.ceiling(prefixSum - k);
+                    if (prev != null) {
+                        maxSum = Math.max(maxSum, prefixSum - prev);
+                        if (maxSum == k) {
+                            return k;
+                        }
+                    }
+                    prefixSet.add(prefixSum);
+                }
+            }
+        }
+
+        return maxSum;
+    }
+}
