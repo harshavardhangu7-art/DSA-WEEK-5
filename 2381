@@ -1,0 +1,26 @@
+class Solution {
+    public String shiftingLetters(String s, int[][] shifts) {
+        int n = s.length();
+        int[] diff = new int[n + 1];
+
+        for (int[] shift : shifts) {
+            int start = shift[0];
+            int end = shift[1];
+            int val = (shift[2] == 1) ? 1 : -1;
+
+            diff[start] += val;
+            diff[end + 1] -= val;
+        }
+
+        char[] result = s.toCharArray();
+        int currentShift = 0;
+
+        for (int i = 0; i < n; i++) {
+            currentShift += diff[i];
+            int normalizedShift = ((currentShift % 26) + 26) % 26;
+            result[i] = (char) ('a' + (result[i] - 'a' + normalizedShift) % 26);
+        }
+
+        return new String(result);
+    }
+}
